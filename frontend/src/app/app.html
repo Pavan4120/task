@@ -1,0 +1,32 @@
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/">
+      <i class="fa fa-check-square-o me-2"></i>
+      {{ title }}
+    </a>
+    <div class="navbar-nav">
+      <a class="nav-link" routerLink="/" routerLinkActive="active">
+        <i class="fa fa-list"></i> Todo List
+      </a>
+      <a class="nav-link" routerLink="/add" routerLinkActive="active">
+        <i class="fa fa-plus"></i> Add Todo
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- Main Content -->
+<main class="container-fluid py-4">
+  <router-outlet></router-outlet>
+</main>
+
+<!-- Notifications -->
+<app-notification></app-notification>
+
+<!-- Footer -->
+<footer class="footer mt-auto py-3 bg-light">
+  <div class="container text-center">
+    <span class="text-muted">Todo App &copy; 2024 - Manage your tasks efficiently</span>
+  </div>
+</footer>

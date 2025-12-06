@@ -1,0 +1,10 @@
+<div class="notification-container position-fixed top-0 end-0 p-3" style="z-index: 1050">
+  <div *ngFor="let notification of notificationService.notifications" 
+       class="alert alert-dismissible fade show mb-2 shadow"
+       [ngClass]="getAlertClass(notification.type)">
+    <i class="fa me-2" [ngClass]="getIconClass(notification.type)"></i>
+    {{ notification.message }}
+    <button type="button" class="btn-close" 
+            (click)="notificationService.removeNotification(notification)"></button>
+  </div>
+</div>

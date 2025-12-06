@@ -1,0 +1,306 @@
+<!-- todo-form.html -->
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="mb-0">{{ isEditMode ? 'Edit Todo' : 'Create New Todo' }}</h3>
+          <p class="mb-0 text-muted small">
+            Fields marked with <span class="text-danger">*</span> are required
+          </p>
+        </div>
+        <div class="card-body">
+          <!-- Loading State -->
+          <div *ngIf="loading" class="text-center my-5 py-5">
+            <div class="spinner-border text-primary" role="status" style="width: 3rem; height: 3rem;">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted">Loading todo details...</p>
+          </div>
+
+          <!-- Form -->
+          <form *ngIf="!loading" 
+                (ngSubmit)="onSubmit()" 
+                #todoForm="ngForm"
+                autocomplete="off"
+                novalidate>
+            
+            <!-- Title Field -->
+            <div class="mb-4">
+              <label for="title" class="form-label fw-semibold">
+                Title <span class="text-danger">*</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="fa fa-header"></i>
+                </span>
+                <input type="text" 
+                       class="form-control" 
+                       id="title"
+                       [(ngModel)]="todo.title" 
+                       name="title"
+                       #titleInput="ngModel"
+                       required
+                       minlength="3"
+                       maxlength="100"
+                       placeholder="Enter todo title"
+                       [class.is-valid]="titleInput.valid && titleInput.touched"
+                       [class.is-invalid]="titleInput.invalid && (titleInput.touched || submitted)">
+              </div>
+              
+              <!-- Validation Messages -->
+              <div *ngIf="titleInput.touched || submitted" class="mt-2">
+                <div *ngIf="titleInput.errors?.['required']" class="text-danger small">
+                  <i class="fa fa-exclamation-circle me-1"></i>
+                  Title is required
+                </div>
+                <div *ngIf="titleInput.errors?.['minlength']" class="text-danger small">
+                  <i class="fa fa-exclamation-circle me-1"></i>
+                  Title must be at least 3 characters long
+                </div>
+                <div *ngIf="titleInput.errors?.['maxlength']" class="text-danger small">
+                  <i class="fa fa-exclamation-circle me-1"></i>
+                  Title cannot exceed 100 characters
+                </div>
+              </div>
+              
+              <!-- Character Counter -->
+              <div class="d-flex justify-content-between mt-1">
+                <div *ngIf="titleInput.valid && titleInput.touched" class="text-success small">
+                  <i class="fa fa-check-circle me-1"></i>
+                  Title looks good!
+                </div>
+                <div class="ms-auto text-muted small">
+                  {{ todo.title?.length || 0 }}/100
+                </div>
+              </div>
+            </div>
+
+            <!-- Description Field -->
+            <div class="mb-4">
+              <label for="description" class="form-label fw-semibold">
+                Description
+                <span class="text-muted small fw-normal">(Optional)</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="fa fa-align-left"></i>
+                </span>
+                <textarea class="form-control" 
+                          id="description" 
+                          rows="4"
+                          [(ngModel)]="todo.description" 
+                          name="description"
+                          #descriptionInput="ngModel"
+                          maxlength="500"
+                          placeholder="Enter todo description (optional)"
+                          [class.is-valid]="descriptionInput.valid && descriptionInput.touched"
+                          [class.is-invalid]="descriptionInput.invalid && descriptionInput.touched"></textarea>
+              </div>
+              
+              <!-- Validation Messages -->
+              <div *ngIf="descriptionInput.touched" class="mt-2">
+                <div *ngIf="descriptionInput.errors?.['maxlength']" class="text-danger small">
+                  <i class="fa fa-exclamation-circle me-1"></i>
+                  Description cannot exceed 500 characters
+                </div>
+              </div>
+              
+              <!-- Character Counter -->
+              <div class="d-flex justify-content-between mt-1">
+                <div *ngIf="descriptionInput.valid && descriptionInput.touched && todo.description" class="text-success small">
+                  <i class="fa fa-check-circle me-1"></i>
+                  Good description
+                </div>
+                <div class="ms-auto text-muted small">
+                  {{ todo.description?.length || 0 }}/500
+                </div>
+              </div>
+            </div>
+
+            <!-- Status & Priority Row -->
+            <div class="row mb-4">
+              <!-- Status -->
+              <div class="col-md-6 mb-3 mb-md-0">
+                <label for="status" class="form-label fw-semibold">Status</label>
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="fa fa-tasks"></i>
+                  </span>
+                  <select class="form-select" 
+                          id="status" 
+                          [(ngModel)]="todo.status" 
+                          name="status"
+                          #statusInput="ngModel"
+                          required>
+                    <option value="" disabled selected>Select status</option>
+                    <option value="pending" class="text-warning">⏳ Pending</option>
+                    <option value="in-progress" class="text-info">🚀 In Progress</option>
+                    <option value="completed" class="text-success">✅ Completed</option>
+                  </select>
+                </div>
+                <div *ngIf="statusInput.touched && statusInput.errors?.['required']" class="text-danger small mt-1">
+                  <i class="fa fa-exclamation-circle me-1"></i>
+                  Status is required
+                </div>
+              </div>
+
+              <!-- Priority -->
+              <div class="col-md-6">
+                <label for="priority" class="form-label fw-semibold">Priority</label>
+                <div class="input-group">
+                  <span class="input-group-text">
+                    <i class="fa fa-exclamation-circle"></i>
+                  </span>
+                  <select class="form-select" 
+                          id="priority" 
+                          [(ngModel)]="todo.priority" 
+                          name="priority"
+                          #priorityInput="ngModel"
+                          required>
+                    <option value="" disabled selected>Select priority</option>
+                    <option value="low" class="text-success">🟢 Low</option>
+                    <option value="medium" class="text-warning">🟡 Medium</option>
+                    <option value="high" class="text-danger">🔴 High</option>
+                  </select>
+                </div>
+                <div *ngIf="priorityInput.touched && priorityInput.errors?.['required']" class="text-danger small mt-1">
+                  <i class="fa fa-exclamation-circle me-1"></i>
+                  Priority is required
+                </div>
+              </div>
+            </div>
+
+            <!-- Due Date Field -->
+            <div class="mb-4">
+              <label for="dueDate" class="form-label fw-semibold">
+                Due Date
+                <span class="text-muted small fw-normal">(Optional)</span>
+              </label>
+              <div class="input-group">
+                <span class="input-group-text">
+                  <i class="fa fa-calendar"></i>
+                </span>
+                <input type="datetime-local" 
+                       class="form-control" 
+                       id="dueDate"
+                       [ngModel]="todo.dueDate ? (formatDateForInput(todo.dueDate)) : ''"
+                       (ngModelChange)="onDueDateChange($event)"
+                       name="dueDate"
+                       #dueDateInput="ngModel"
+                       min="{{ minDate }}"
+                       [class.is-invalid]="dueDateInput.invalid && dueDateInput.touched">
+                <button type="button" 
+                        class="btn btn-outline-secondary" 
+                        (click)="clearDueDate()"
+                        title="Clear due date">
+                  <i class="fa fa-times"></i>
+                </button>
+              </div>
+              
+              <!-- Validation Messages -->
+              <div *ngIf="dueDateInput.touched" class="mt-2">
+                <div *ngIf="dueDateInput.errors?.['pastDate']" class="text-danger small">
+                  <i class="fa fa-exclamation-circle me-1"></i>
+                  Due date cannot be in the past
+                </div>
+                <div *ngIf="dueDateInput.errors?.['invalidDate']" class="text-danger small">
+                  <i class="fa fa-exclamation-circle me-1"></i>
+                  Please enter a valid date
+                </div>
+              </div>
+              
+              <!-- Date Helper -->
+              <div class="mt-2">
+                <button type="button" 
+                        class="btn btn-sm btn-outline-primary me-2"
+                        (click)="setDueDate(1)">
+                  <i class="fa fa-plus"></i> Tomorrow
+                </button>
+                <button type="button" 
+                        class="btn btn-sm btn-outline-primary"
+                        (click)="setDueDate(7)">
+                  <i class="fa fa-plus"></i> Next Week
+                </button>
+              </div>
+            </div>
+
+            <!-- Server Errors -->
+            <div *ngIf="serverErrors.length > 0" class="alert alert-danger border-danger">
+              <div class="d-flex align-items-center mb-2">
+                <i class="fa fa-exclamation-triangle me-2"></i>
+                <strong class="me-2">Validation Errors:</strong>
+                <button type="button" class="btn-close ms-auto" (click)="clearServerErrors()"></button>
+              </div>
+              <ul class="mb-0 ps-3">
+                <li *ngFor="let error of serverErrors" class="mb-1">
+                  <strong class="text-capitalize">{{ error.field }}</strong>: {{ error.message }}
+                </li>
+              </ul>
+            </div>
+
+            <!-- Form Status -->
+            <div class="alert alert-info border-info" *ngIf="showFormStatus()">
+              <div class="d-flex align-items-center">
+                <i class="fa fa-info-circle me-2"></i>
+                <div>
+                  <strong>Form Status:</strong> 
+                  <span class="ms-1">{{ getFormStatus() }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="d-flex justify-content-between align-items-center mt-5 pt-3 border-top">
+              <button type="button" 
+                      class="btn btn-outline-secondary" 
+                      routerLink="/"
+                      [disabled]="loading">
+                <i class="fa fa-arrow-left me-2"></i>
+                Back to List
+              </button>
+              
+              <div>
+                <button type="button" 
+                        class="btn btn-outline-danger me-2"
+                        (click)="resetForm()"
+                        [disabled]="loading || !isFormDirty()">
+                  <i class="fa fa-undo me-1"></i>
+                  Reset
+                </button>
+                <button type="submit" 
+                        class="btn btn-primary px-4"
+                        [disabled]="loading || todoForm.invalid"
+                        [class.btn-success]="isEditMode && todoForm.valid">
+                  <i class="fa me-2" 
+                     [class.fa-save]="isEditMode" 
+                     [class.fa-plus]="!isEditMode"></i>
+                  {{ isEditMode ? 'Update Todo' : 'Create Todo' }}
+                  <span *ngIf="loading" class="ms-2">
+                    <span class="spinner-border spinner-border-sm" role="status"></span>
+                  </span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      
+      <!-- Form Help -->
+      <div class="card mt-3">
+        <div class="card-body">
+          <h6 class="card-title mb-3">
+            <i class="fa fa-lightbulb-o me-2 text-warning"></i>
+            Quick Tips
+          </h6>
+          <ul class="small text-muted mb-0">
+            <li>Use clear, descriptive titles for better organization</li>
+            <li>Set realistic due dates to avoid last-minute rush</li>
+            <li>Mark high priority items for important tasks</li>
+            <li>Update status regularly to track progress</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
